@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vietnamese-English AI Trainer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #0a0e1a;
+            --bg-panel: #1a1f2e;
+            --bg-secondary: #141824;
+            --bg-hover: #1e2437;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-highlight: #a78bfa;
+            --text-done: #34d399;
+            --accent-yellow: #f59e0b;
+            --accent-blue: #60a5fa;
+            --accent-pink: #f472b6;
+            --accent-green: #34d399;
+            --border-color: #2a2f3e;
+            --error-color: #ef4444;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+            --shadow-md: 0 4px 12px 0 rgb(0 0 0 / 0.4);
+            --shadow-lg: 0 10px 40px 0 rgb(0 0 0 / 0.5);
+            --shadow-glow: 0 0 20px rgba(167, 139, 250, 0.3);
+            --gradient-purple: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-green: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            --gradient-gold: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-pink: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e1a;
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.3), transparent),
+                radial-gradient(2px 2px at 60px 70px, rgba(255, 255, 255, 0.2), transparent),
+                radial-gradient(1px 1px at 50px 50px, rgba(255, 255, 255, 0.4), transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255, 255, 255, 0.3), transparent),
+                radial-gradient(2px 2px at 90px 10px, rgba(255, 255, 255, 0.2), transparent);
+            background-size: 200px 200px;
+            animation: stars 60s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes stars {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-200px);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ==================== TOP NAV ==================== */
+        .top-nav {
+            background: var(--bg-panel);
+            border-radius: 20px;
+            padding: 16px 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: var(--gradient-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: var(--gradient-purple);
+            padding: 10px;
+            border-radius: 12px;
+            color: white;
+            -webkit-text-fill-color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid var(--text-highlight);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+        }
+
+        .user-stats {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-purple);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* ==================== TABS ==================== */
+        .tabs {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            padding: 8px;
+            display: inline-flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .tab.active {
+            background: var(--gradient-purple);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab:not(.active):hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .tab.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ==================== MAIN LAYOUT ==================== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ==================== PRACTICE TAB ==================== */
+        .paste-area {
+            width: 100%;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 10px;
+            min-height: 100px;
+            resize: vertical;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .paste-area:focus {
+            outline: none;
+            border-color: var(--text-highlight);
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.1);
+        }
+
+        .story-content {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            min-height: 120px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .sentence {
+            transition: all 0.3s ease;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline;
+        }
+
+        .sentence.pending {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .sentence.active {
+            color: #ff6b9d;
+            font-weight: 600;
+            background: transparent;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .sentence.done {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            min-height: 100px;
+            resize: none;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            margin-bottom: 14px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--text-highlight);
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-check {
+            flex: 1;
+            background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            color: #d1d5db;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+            font-size: 0.9rem;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            color: #e5e7eb;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            color: #e5e7eb;
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            color: #e5e7eb;
+        }
+
+        .btn-start-over {
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            color: #e5e7eb;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .progress-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar {
+            height: 14px;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-purple);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .step-counter {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .feedback-card {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 14px;
+        }
+
+        .answer-box {
+            background: rgba(96, 165, 250, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .answer-text {
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 1.05rem;
+        }
+
+        /* ==================== LEADERBOARD ==================== */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .leaderboard-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-color);
+            transform: translateX(4px);
+        }
+
+        .rank {
+            min-width: 64px;
+            height: 44px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            padding: 0 8px;
+        }
+
+        .rank-1 {
+            background: var(--gradient-gold);
+            color: #1f2937;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+            color: #1f2937;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #fdba74 0%, #f97316 100%);
+            color: white;
+        }
+
+        .rank-other {
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .leaderboard-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .leaderboard-stats {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .leaderboard-score {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--gradient-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ==================== NOTES ==================== */
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .notes-list-view {
+            display: block;
+        }
+
+        .notes-editor-view {
+            display: none;
+        }
+
+        .note-item {
+            padding: 18px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--text-highlight);
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .note-item:hover {
+            background: var(--bg-hover);
+            transform: translateX(4px);
+        }
+
+        .note-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-right: 40px;
+        }
+
+        .note-item-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+            flex: 1;
+        }
+
+        .note-item-date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .note-item-preview {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .note-item-menu-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .note-item-menu-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--text-highlight);
+        }
+
+        .note-menu-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 12px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            z-index: 100;
+            min-width: 160px;
+            display: none;
+        }
+
+        .note-menu-dropdown.active {
+            display: block;
+            animation: fadeInUp 0.2s ease;
+        }
+
+        .note-menu-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .note-menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .note-menu-item.danger {
+            color: var(--error-color);
+        }
+
+        .note-menu-item.danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .notes-textarea {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 20px;
+            border-radius: 14px;
+            font-size: 1rem;
+            min-height: 400px;
+            resize: vertical;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--text-highlight);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+
+        .notes-title-input {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .notes-title-input:focus {
+            outline: none;
+            border-color: var(--text-highlight);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+
+        .notes-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .char-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .char-count.warning {
+            color: var(--accent-yellow);
+        }
+
+        .char-count.error {
+            color: var(--error-color);
+        }
+
+        /* ==================== EMPTY STATES ==================== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        /* ==================== LOGIN NEEDED OVERLAY ==================== */
+        .login-needed {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .login-needed i {
+            font-size: 5rem;
+            margin-bottom: 24px;
+            background: var(--gradient-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-needed h3 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .login-needed p {
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-size: 1.05rem;
+        }
+
+        /* ==================== MODALS ==================== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            padding: 48px;
+            border-radius: 24px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-purple);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .login-modal-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background: var(--gradient-purple);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .login-modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .login-modal-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 1.05rem;
+        }
+
+        .auth-form {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--text-highlight);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .auth-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .auth-btn-login {
+            background: var(--gradient-purple);
+            color: white;
+        }
+
+        .auth-btn-register {
+            background: var(--gradient-green);
+            color: white;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error-color);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            display: none;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .confirm-modal-content {
+            max-width: 400px;
+        }
+
+        .confirm-modal-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: rgba(239, 68, 68, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--error-color);
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+
+            .logo {
+                display: none;
+            }
+
+            .top-nav {
+                flex-direction: row;
+                justify-content: flex-end;
+                align-items: center;
+                padding: 10px 12px;
+            }
+
+            .practice-layout {
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+            }
+
+            .logo {
+                font-size: 1.1rem;
+            }
+
+            .user-info {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .nav-actions {
+                justify-content: flex-end;
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                white-space: nowrap;
+            }
+
+            .tabs {
+                width: 100%;
+                justify-content: stretch;
+                gap: 4px;
+                padding: 8px;
+            }
+
+            .tab {
+                flex: 1;
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+
+            .tab i {
+                display: none;
+            }
+
+            .panel {
+                padding: 14px;
+                border-radius: 10px;
+            }
+
+            .panel-title {
+                font-size: 1rem;
+                margin-bottom: 12px;
+            }
+
+            .story-content {
+                font-size: 0.95rem;
+                padding: 14px;
+                line-height: 1.6;
+            }
+
+            .sentence {
+                padding: 2px 4px;
+                font-size: 0.95rem;
+            }
+
+            textarea {
+                padding: 12px;
+                font-size: 0.9rem;
+                min-height: 80px;
+            }
+
+            .paste-area {
+                min-height: 80px;
+                font-size: 0.9rem;
+            }
+
+            .controls {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .btn-check {
+                padding: 9px 12px;
+                font-size: 0.8rem;
+                min-width: calc(50% - 3px);
+                flex: 1 1 calc(50% - 3px);
+            }
+
+            .modal-content {
+                padding: 24px 16px;
+                width: 95%;
+                max-width: 95%;
+            }
+
+            .form-input {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Tablet - iPad */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                padding: 16px;
+            }
+
+            .logo {
+                display: none;
+            }
+
+            .top-nav {
+                padding: 12px 20px;
+                justify-content: flex-end;
+            }
+
+            .practice-layout {
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .panel-title {
+                font-size: 1.15rem;
+            }
+
+            .story-content {
+                font-size: 1.05rem;
+                padding: 18px;
+            }
+
+            .sentence {
+                padding: 3px 6px;
+            }
+
+            textarea {
+                padding: 14px;
+                font-size: 0.95rem;
+            }
+
+            .btn-check {
+                padding: 10px 16px;
+                font-size: 0.88rem;
+            }
+
+            .tabs {
+                gap: 8px;
+            }
+
+            .tab {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Top Navigation -->
+        <div class="top-nav fade-in-up">
+            <!-- Guest view -->
+            <div id="guestNav" class="nav-actions">
+                <button onclick="openSettings()" class="btn btn-secondary">
+                    <i class="fas fa-cog"></i> API Key
+                </button>
+                <button onclick="openLoginModal()" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </div>
+
+            <!-- Logged in view -->
+            <div id="userNav" style="display: none;" class="nav-actions">
+                <div class="user-info">
+                    <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+                    <div class="user-details">
+                        <div id="userName" class="user-name"></div>
+                        <div id="userStats" class="user-stats">Loading...</div>
+                    </div>
+                </div>
+                <button onclick="openSettings()" class="btn btn-secondary">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button onclick="logout()" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs fade-in-up" style="animation-delay: 0.1s;">
+            <button class="tab active" onclick="switchTab('practice')">
+                <i class="fas fa-book-open"></i> Practice
+            </button>
+            <button id="leaderboardTab" class="tab" onclick="switchTab('leaderboard')">
+                <i class="fas fa-trophy"></i> Ranking
+            </button>
+            <button id="notesTab" class="tab" onclick="switchTab('notes')">
+                <i class="fas fa-sticky-note"></i> Notes
+            </button>
+        </div>
+
+        <!-- PRACTICE TAB -->
+        <div id="practiceTab" class="fade-in-up" style="animation-delay: 0.2s; max-width: 1200px; margin: 0 auto;">
+            <div class="practice-layout" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                <!-- Left Column: Story and Input -->
+                <div class="panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div class="panel-title" style="margin-bottom: 0;">
+                            <i class="fas fa-edit"></i> Practice Area
+                        </div>
+                        <button id="btnNew" class="btn btn-primary" onclick="showPasteArea()" style="display: none !important;">
+                            <i class="fas fa-plus"></i> New
+                        </button>
+                    </div>
+
+                    <!-- Paste Area (hidden by default after first generate) -->
+                    <div id="pasteAreaContainer">
+                        <textarea id="pasteArea" class="paste-area"
+                            placeholder="📝 Paste Vietnamese text here to start learning..."></textarea>
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 20px;" onclick="generateStory()">
+                            <i class="fas fa-magic"></i> Generate Lesson
+                        </button>
+                    </div>
+
+                    <div class="story-content" id="storyContainer">
+                        <div class="empty-state">
+                            <i class="fas fa-lightbulb"></i>
+                            <h3>Ready to Learn!</h3>
+                            <p>Paste Vietnamese text above and generate your lesson</p>
+                        </div>
+                    </div>
+
+                    <textarea id="userInput" placeholder="Type your English translation here..." disabled></textarea>
+
+                    <div class="controls">
+                        <button id="btnPrevious" class="btn-check" style="background: var(--bg-secondary); color: var(--text-primary); display:none;" onclick="previousSentence()">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button id="btnCheck" class="btn-check" onclick="checkCurrentSentence()" style="display:none;">
+                            <i class="fas fa-check-circle"></i> Check Answer
+                        </button>
+                        <button id="btnBack" class="btn-check btn-back" style="display:none;" onclick="previousSentence()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button id="btnStartOver" class="btn-check btn-start-over" style="display:none;" onclick="startOver()">
+                            <i class="fas fa-undo"></i> Start Over
+                        </button>
+                        <button id="btnRetry" class="btn-check btn-retry" onclick="retrySentence()" style="display:none;">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                        <button id="btnNext" class="btn-check btn-next" onclick="nextSentence()" style="display:none;">
+                            <i class="fas fa-arrow-right"></i> Continue
+                        </button>
+                    </div>
+
+                    <!-- Progress inline -->
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                                Step <span id="currentStep">0</span> of <span id="totalSteps">0</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill" style="width:0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Feedback -->
+                <div class="panel">
+                    <div class="panel-title">
+                        <i class="fas fa-comments"></i> Feedback
+                    </div>
+                    <div id="feedbackCard" style="display: block;">
+                        <div id="feedbackBox">
+                            <div class="empty-state">
+                                <i class="fas fa-lightbulb"></i>
+                                <h3>Check your answer</h3>
+                                <p>Submit your translation to see feedback</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEADERBOARD TAB -->
+        <div id="leaderboardContent" style="display: none;">
+            <div class="panel fade-in-up">
+                <div class="panel-title">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <!-- NOTES TAB -->
+        <div id="notesContent" style="display: none;">
+            <div class="panel fade-in-up">
+                <!-- List View -->
+                <div id="notesListView" class="notes-list-view">
+                    <div class="notes-header">
+                        <div class="panel-title" style="margin-bottom: 0;">
+                            <i class="fas fa-sticky-note"></i> My Notes
+                        </div>
+                        <button class="btn btn-primary" onclick="createNewNote()">
+                            <i class="fas fa-plus"></i> New
+                        </button>
+                    </div>
+                    <div id="notesList"></div>
+                </div>
+
+                <!-- Editor View -->
+                <div id="notesEditorView" class="notes-editor-view">
+                    <div class="notes-header">
+                        <div class="panel-title" style="margin-bottom: 0;">
+                            <i class="fas fa-edit"></i> <span id="editorTitle">New Note</span>
+                        </div>
+                        <button class="btn btn-secondary" onclick="backToNotesList()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    
+                    <input type="text" id="noteTitle" class="notes-title-input" placeholder="Tiêu đề ghi chú..." maxlength="100">
+                    
+                    <div class="notes-info">
+                        <span>
+                            <i class="fas fa-info-circle"></i> 
+                            Tối đa 2000 ký tự
+                        </span>
+                        <span class="char-count" id="charCount">0 / 2000</span>
+                    </div>
+                    
+                    <textarea id="notesTextarea" class="notes-textarea" 
+                        placeholder="✏️ Viết ghi chú của bạn tại đây..." 
+                        maxlength="2000"></textarea>
+                    
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-primary" style="flex: 1;" onclick="saveNote()">
+                            <i class="fas fa-save"></i> Lưu ghi chú
+                        </button>
+                        <button class="btn btn-secondary" onclick="backToNotesList()">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeLoginModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="login-modal-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+
+            <div class="login-modal-title">Welcome back</div>
+            <p class="login-modal-subtitle">
+                Sign in to save your progress and compete on the Global Rank
+            </p>
+
+            <div class="error-message" id="authError"></div>
+
+            <form class="auth-form" id="authForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label" for="emailInput">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="emailInput" class="form-input" placeholder="your.email@example.com" required
+                        autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="passwordInput">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-wrapper">
+                        <input type="password" id="passwordInput" class="form-input" placeholder="Enter your password"
+                            required autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility()">
+                            <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-buttons">
+                    <button type="button" class="auth-btn auth-btn-login" onclick="handleLogin()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Đăng nhập
+                    </button>
+                    <button type="button" class="auth-btn auth-btn-register" onclick="handleRegister()">
+                        <i class="fas fa-user-plus"></i>
+                        Đăng ký
+                    </button>
+                </div>
+            </form>
+
+            <div class="security-note">
+                <i class="fas fa-shield-alt"></i>
+                Secure authentication powered by Supabase
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="modal-close" onclick="closeSettings()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 style="margin-top:0; margin-bottom: 12px;">
+                <i class="fas fa-cog"></i> API Settings
+            </h2>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                Get your API key from <a href="https://aistudio.google.com/apikey" target="_blank"
+                    style="color: var(--text-highlight);">Google AI Studio</a>
+            </p>
+            
+            <div id="apiKeysContainer"></div>
+            
+            <button onclick="addApiKeySlot()" class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+                <i class="fas fa-plus"></i> Add Another Key
+            </button>
+            
+            <button onclick="saveApiKeys()" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-save"></i> Save & Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content confirm-modal-content">
+            <button class="modal-close" onclick="closeConfirmModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="confirm-modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <h3 style="margin-bottom: 12px; color: var(--text-primary);">Xác nhận xóa</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                Bạn có chắc chắn muốn xóa ghi chú này? Hành động này không thể hoàn tác.
+            </p>
+
+            <div class="confirm-buttons">
+                <button class="btn btn-secondary" onclick="closeConfirmModal()" style="flex: 1;">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button class="btn btn-danger" onclick="confirmDeleteNote()" style="flex: 1;">
+                    <i class="fas fa-trash"></i> Xóa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "@google/genai": "https://esm.run/@google/genai"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { GoogleGenAI } from "@google/genai";
+
+        const SUPABASE_URL = 'https://dnfkodjijrolqlqplwxr.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmtvZGppanJvbHFscXBsd3hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExMDI4NjIsImV4cCI6MjA4NjY3ODg2Mn0.QnkqQl8ZPs-iKomXMWYWpEknigBijIHbBvsl9tJM1kU';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        let ai;
+        let storyData = [];
+        let currentIndex = 0;
+        let currentUser = null;
+        let currentLessonId = null;
+        let currentTab = 'practice';
+        let currentNoteId = null;
+        let noteToDelete = null;
+
+        // ============================================
+        // AUTH
+        // ============================================
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                await ensureProfile();
+                showUserNav();
+                loadUserStats();
+            } else {
+                showGuestNav();
+            }
+        }
+
+        async function ensureProfile() {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', currentUser.id)
+                .single();
+
+            if (error && error.code === 'PGRST116') {
+                await supabase.from('profiles').insert({
+                    id: currentUser.id,
+                    email: currentUser.email,
+                    full_name: currentUser.email.split('@')[0],
+                    avatar_url: 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.email)
+                });
+            }
+        }
+
+        function showGuestNav() {
+            document.getElementById('guestNav').style.display = 'flex';
+            document.getElementById('userNav').style.display = 'none';
+        }
+
+        function showUserNav() {
+            document.getElementById('guestNav').style.display = 'none';
+            document.getElementById('userNav').style.display = 'flex';
+
+            const displayName = currentUser.email.split('@')[0];
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('userAvatar').src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.email);
+        }
+
+        async function loadUserStats() {
+            const { data } = await supabase
+                .from('profiles')
+                .select('total_score, total_lessons')
+                .eq('id', currentUser.id)
+                .single();
+
+            if (data) {
+                document.getElementById('userStats').textContent =
+                    `${data.total_score} pts • ${data.total_lessons} lessons`;
+            }
+        }
+
+        window.openLoginModal = () => {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            hideAuthError();
+        };
+
+        window.closeLoginModal = () => {
+            document.getElementById('loginModal').style.display = 'none';
+            hideAuthError();
+        };
+
+        window.togglePasswordVisibility = () => {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        };
+
+        function showAuthError(message) {
+            const errorEl = document.getElementById('authError');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        function hideAuthError() {
+            const errorEl = document.getElementById('authError');
+            errorEl.style.display = 'none';
+        }
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        window.handleLogin = async () => {
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+
+            hideAuthError();
+
+            if (!email || !password) {
+                showAuthError('⚠️ Vui lòng nhập đầy đủ email và password');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showAuthError('⚠️ Email không hợp lệ');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showAuthError('⚠️ Password phải có ít nhất 6 ký tự');
+                return;
+            }
+
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (error) {
+                if (error.message.includes('Invalid login credentials')) {
+                    showAuthError('❌ Email hoặc password không đúng');
+                } else {
+                    showAuthError('❌ Lỗi đăng nhập: ' + error.message);
+                }
+                return;
+            }
+        };
+
+        window.handleRegister = async () => {
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+
+            hideAuthError();
+
+            if (!email || !password) {
+                showAuthError('⚠️ Vui lòng nhập đầy đủ email và password');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showAuthError('⚠️ Email không hợp lệ');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showAuthError('⚠️ Password phải có ít nhất 6 ký tự');
+                return;
+            }
+
+            const { data, error } = await supabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    emailRedirectTo: window.location.origin
+                }
+            });
+
+            if (error) {
+                if (error.message.includes('User already registered')) {
+                    showAuthError('⚠️ Email này đã được đăng ký. Vui lòng đăng nhập.');
+                } else {
+                    showAuthError('❌ Lỗi đăng ký: ' + error.message);
+                }
+                return;
+            }
+
+            if (data.user && !data.session) {
+                showAuthError('✅ Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản.');
+            }
+        };
+
+        window.logout = async () => {
+            await supabase.auth.signOut();
+            currentUser = null;
+            showGuestNav();
+            if (currentTab !== 'practice') {
+                switchTab('practice');
+            }
+        };
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (session) {
+                currentUser = session.user;
+                ensureProfile().then(() => {
+                    showUserNav();
+                    loadUserStats();
+                    closeLoginModal();
+                });
+            } else {
+                showGuestNav();
+            }
+        });
+
+        // ============================================
+        // TAB SWITCHING
+        // ============================================
+        window.switchTab = async (tab) => {
+            if ((tab === 'leaderboard' || tab === 'notes') && !currentUser) {
+                openLoginModal();
+                return;
+            }
+
+            currentTab = tab;
+
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('practiceTab').style.display = 'none';
+            document.getElementById('leaderboardContent').style.display = 'none';
+            document.getElementById('notesContent').style.display = 'none';
+
+            if (tab === 'practice') {
+                document.getElementById('practiceTab').style.display = 'grid';
+            } else if (tab === 'leaderboard') {
+                document.getElementById('leaderboardContent').style.display = 'block';
+                await loadLeaderboard();
+            } else if (tab === 'notes') {
+                document.getElementById('notesContent').style.display = 'block';
+                await loadNotesList();
+            }
+        };
+
+        // ============================================
+        // LEADERBOARD
+        // ============================================
+        async function loadLeaderboard() {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .order('total_score', { ascending: false })
+                .limit(50);
+
+            const container = document.getElementById('leaderboardList');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-trophy"></i>
+                        <h3>No Data Yet</h3>
+                        <p>Be the first to complete a lesson!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.map((user, index) => {
+                const rank = index + 1;
+                const rankDisplay = 'Rank ' + rank;
+
+                return `
+                    <div class="leaderboard-item slide-in" style="animation-delay: ${index * 0.05}s;">
+                        <div class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">
+                            ${rankDisplay}
+                        </div>
+                        <img class="leaderboard-avatar" src="${user.avatar_url || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.email)}" alt="Avatar">
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">${user.full_name || user.email}</div>
+                            <div class="leaderboard-stats">${user.total_lessons} lessons completed</div>
+                        </div>
+                        <div class="leaderboard-score">${user.total_score} <span style="font-size: 0.75rem; color: var(--text-secondary);">pts</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================
+        // NOTES
+        // ============================================
+        async function loadNotesList() {
+            if (!currentUser) return;
+
+            const { data, error } = await supabase
+                .from('user_notes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('updated_at', { ascending: false });
+
+            const container = document.getElementById('notesList');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-sticky-note"></i>
+                        <h3>Chưa có ghi chú nào</h3>
+                        <p>Nhấn "New" để tạo ghi chú đầu tiên!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.map((note, index) => {
+                const date = new Date(note.updated_at).toLocaleDateString('vi-VN');
+                const time = new Date(note.updated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const preview = note.note_content ? note.note_content.substring(0, 100) : 'Không có nội dung';
+
+                return `
+                    <div class="note-item slide-in" style="animation-delay: ${index * 0.05}s;" onclick="editNote('${note.id}')">
+                        <button class="note-item-menu-btn" onclick="event.stopPropagation(); toggleNoteMenu(event, '${note.id}')">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="note-menu-dropdown" id="note-menu-${note.id}">
+                            <button class="note-menu-item danger" onclick="event.stopPropagation(); deleteNotePrompt('${note.id}')">
+                                <i class="fas fa-trash"></i>
+                                Xóa ghi chú
+                            </button>
+                        </div>
+                        <div class="note-item-header">
+                            <div class="note-item-title">${note.title || 'Không có tiêu đề'}</div>
+                            <div class="note-item-date">${date} • ${time}</div>
+                        </div>
+                        <div class="note-item-preview">${preview}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.addEventListener('click', closeAllNoteMenus);
+
+            document.getElementById('notesListView').style.display = 'block';
+            document.getElementById('notesEditorView').style.display = 'none';
+        }
+
+        window.createNewNote = () => {
+            currentNoteId = null;
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('notesTextarea').value = '';
+            document.getElementById('editorTitle').textContent = 'New Note';
+            
+            document.getElementById('notesListView').style.display = 'none';
+            document.getElementById('notesEditorView').style.display = 'block';
+            
+            updateCharCount();
+        };
+
+        window.editNote = async (noteId) => {
+            const { data, error } = await supabase
+                .from('user_notes')
+                .select('*')
+                .eq('id', noteId)
+                .single();
+
+            if (data) {
+                currentNoteId = noteId;
+                document.getElementById('noteTitle').value = data.title || '';
+                document.getElementById('notesTextarea').value = data.note_content || '';
+                document.getElementById('editorTitle').textContent = 'Edit Note';
+                
+                document.getElementById('notesListView').style.display = 'none';
+                document.getElementById('notesEditorView').style.display = 'block';
+                
+                updateCharCount();
+            }
+        };
+
+        window.saveNote = async () => {
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('notesTextarea').value.trim();
+
+            if (!title) {
+                alert('⚠️ Vui lòng nhập tiêu đề!');
+                return;
+            }
+
+            if (content.length > 2000) {
+                alert('⚠️ Nội dung không được vượt quá 2000 ký tự!');
+                return;
+            }
+
+            try {
+                if (currentNoteId) {
+                    // Update existing note
+                    const { error } = await supabase
+                        .from('user_notes')
+                        .update({
+                            title: title,
+                            note_content: content,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq('id', currentNoteId);
+
+                    if (error) throw error;
+                } else {
+                    // Create new note
+                    const { error } = await supabase
+                        .from('user_notes')
+                        .insert({
+                            user_id: currentUser.id,
+                            title: title,
+                            note_content: content
+                        });
+
+                    if (error) throw error;
+                }
+
+                await loadNotesList();
+            } catch (error) {
+                alert('❌ Lỗi khi lưu ghi chú: ' + error.message);
+            }
+        };
+
+        window.backToNotesList = () => {
+            loadNotesList();
+        };
+
+        window.toggleNoteMenu = (event, noteId) => {
+            event.stopPropagation();
+            const menu = document.getElementById(`note-menu-${noteId}`);
+            const allMenus = document.querySelectorAll('.note-menu-dropdown');
+            
+            allMenus.forEach(m => {
+                if (m.id !== `note-menu-${noteId}`) {
+                    m.classList.remove('active');
+                }
+            });
+
+            menu.classList.toggle('active');
+        };
+
+        function closeAllNoteMenus(event) {
+            if (event.target.closest('.note-item-menu-btn') || event.target.closest('.note-menu-dropdown')) {
+                return;
+            }
+            
+            const allMenus = document.querySelectorAll('.note-menu-dropdown');
+            allMenus.forEach(m => m.classList.remove('active'));
+        }
+
+        window.deleteNotePrompt = (noteId) => {
+            noteToDelete = noteId;
+            document.getElementById('confirmModal').style.display = 'flex';
+        };
+
+        window.closeConfirmModal = () => {
+            document.getElementById('confirmModal').style.display = 'none';
+            noteToDelete = null;
+        };
+
+        window.confirmDeleteNote = async () => {
+            if (!noteToDelete) return;
+
+            try {
+                const { error } = await supabase
+                    .from('user_notes')
+                    .delete()
+                    .eq('id', noteToDelete);
+
+                if (error) throw error;
+
+                await loadNotesList();
+                closeConfirmModal();
+            } catch (error) {
+                alert('❌ Lỗi khi xóa: ' + error.message);
+                closeConfirmModal();
+            }
+        };
+
+        function updateCharCount() {
+            const textarea = document.getElementById('notesTextarea');
+            const charCount = document.getElementById('charCount');
+            const currentLength = textarea.value.length;
+            
+            charCount.textContent = `${currentLength} / 2000`;
+            
+            charCount.classList.remove('warning', 'error');
+            if (currentLength > 1800) {
+                charCount.classList.add('error');
+            } else if (currentLength > 1500) {
+                charCount.classList.add('warning');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const notesTextarea = document.getElementById('notesTextarea');
+            if (notesTextarea) {
+                notesTextarea.addEventListener('input', updateCharCount);
+            }
+        });
+
+        // ============================================
+        // API KEY
+        // ============================================
+        let apiKeys = [];
+        let currentKeyIndex = 0;
+        
+        window.openSettings = () => {
+            const savedKeys = JSON.parse(localStorage.getItem('gemini_api_keys') || '[]');
+            apiKeys = savedKeys.length > 0 ? savedKeys : [''];
+            renderApiKeySlots();
+            document.getElementById('settingsModal').style.display = 'flex';
+        };
+
+        window.closeSettings = () => {
+            document.getElementById('settingsModal').style.display = 'none';
+        };
+
+        function renderApiKeySlots() {
+            const container = document.getElementById('apiKeysContainer');
+            container.innerHTML = apiKeys.map((key, index) => `
+                <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center;">
+                    <div style="flex: 1; position: relative;">
+                        <input type="text" 
+                            id="apiKeyInput${index}" 
+                            value="${key}"
+                            placeholder="Paste your Gemini API key here..."
+                            style="width:100%; padding:14px 40px 14px 14px; border-radius:10px; background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">
+                        <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.75rem; font-family: 'JetBrains Mono', monospace;">#${index + 1}</span>
+                    </div>
+                    ${apiKeys.length > 1 ? `
+                        <button onclick="removeApiKeySlot(${index})" style="background: var(--error-color); color: white; border: none; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.addApiKeySlot = () => {
+            // Save current values before adding new slot
+            apiKeys = apiKeys.map((_, index) => {
+                return document.getElementById(`apiKeyInput${index}`)?.value || '';
+            });
+            apiKeys.push('');
+            renderApiKeySlots();
+        };
+
+        window.removeApiKeySlot = (index) => {
+            // Save current values before removing
+            apiKeys = apiKeys.map((_, i) => {
+                return document.getElementById(`apiKeyInput${i}`)?.value || '';
+            });
+            apiKeys.splice(index, 1);
+            renderApiKeySlots();
+        };
+
+        window.saveApiKeys = () => {
+            const keys = apiKeys.map((_, index) => {
+                return document.getElementById(`apiKeyInput${index}`)?.value.trim() || '';
+            }).filter(k => k);
+
+            if (keys.length === 0) {
+                alert("⚠️ Please add at least one API key!");
+                return;
+            }
+
+            localStorage.setItem('gemini_api_keys', JSON.stringify(keys));
+            apiKeys = keys;
+            currentKeyIndex = 0;
+            initAI(keys[0]);
+            closeSettings();
+            alert(`✅ ${keys.length} API key(s) saved!`);
+        };
+
+        function initAI(key) {
+            ai = new GoogleGenAI({ apiKey: key });
+        }
+
+        async function callAIWithRotation(prompt) {
+            const keys = JSON.parse(localStorage.getItem('gemini_api_keys') || '[]');
+            if (keys.length === 0) {
+                throw new Error('No API keys configured');
+            }
+
+            let lastError = null;
+            const startIndex = currentKeyIndex;
+
+            // Try all keys starting from current index
+            for (let i = 0; i < keys.length; i++) {
+                const keyIndex = (startIndex + i) % keys.length;
+                const key = keys[keyIndex];
+
+                try {
+                    const tempAI = new GoogleGenAI({ apiKey: key });
+                    const response = await tempAI.models.generateContent({ model: MODEL_NAME, contents: prompt });
+                    
+                    // Success! Update current key index and return
+                    currentKeyIndex = keyIndex;
+                    ai = tempAI;
+                    return response;
+                } catch (error) {
+                    lastError = error;
+                    console.log(`Key #${keyIndex + 1} failed, trying next...`);
+                    
+                    // If quota error, try next key
+                    if (error.message && (error.message.includes('quota') || error.message.includes('429'))) {
+                        continue;
+                    } else {
+                        // Other errors, don't rotate
+                        throw error;
+                    }
+                }
+            }
+
+            // All keys failed
+            throw new Error(`All API keys exhausted. Last error: ${lastError?.message || 'Unknown error'}`);
+        }
+
+        // ============================================
+        // LESSON GENERATION
+        // ============================================
+        window.generateStory = async () => {
+            if (!ai) {
+                openSettings();
+                return;
+            }
+
+            const pastedText = document.getElementById('pasteArea').value.trim();
+            if (!pastedText) {
+                alert("❌ Please paste Vietnamese text first!");
+                return;
+            }
+
+            document.getElementById('storyContainer').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>AI is analyzing...</h3>
+                    <p>Please wait</p>
+                </div>
+            `;
+
+            const prompt = `
+                Analyze this Vietnamese text and create a learning lesson:
+                
+                Requirements:
+                1. Keep original Vietnamese text, split by commas (,) and periods (.)
+                2. MUST keep punctuation at end of each segment in "vi" field
+                3. Translate to natural English in "en_best" field
+                4. In "phrase_breakdown" field, break the English sentence into meaningful phrases (not word-by-word) with Vietnamese meanings. Format as array of objects with "phrase" and "meaning" keys.
+                5. Add "style_analysis" field with detailed analysis:
+                   - "classification": Identify if this is "spoken" or "written" English, and specify if it's "formal", "casual", or "literary"
+                   - "naturalness_score": Rate from 1-10 how 'human' it sounds (10 = perfectly natural native speaker)
+                   - "robotic_notes": Point out any 'robotic' or 'translated' phrasing if present
+                   - "context_fit": Does this fit well in a story context? Explain briefly
+                   - "native_version": How a native speaker would say this naturally in conversation
+                   - "professional_version": How a professional author would write this
+                   - "difference_explanation": Explain the difference between the two versions in Vietnamese
+                
+                Output JSON: {"sentences": [{"vi": "text,", "en_best": "translation", "phrase_breakdown": [{"phrase": "English phrase", "meaning": "Vietnamese meaning"}], "style_analysis": {"classification": "spoken/written + formal/casual/literary", "naturalness_score": 8, "robotic_notes": "notes about unnatural phrases", "context_fit": "explanation", "native_version": "casual natural version", "professional_version": "polished literary version", "difference_explanation": "giải thích bằng tiếng Việt"}}]}
+                
+                Example:
+                Input: "Mặt trời mọc lên từ từ trên ngôi làng yên tĩnh."
+                Output: {
+                  "sentences": [{
+                    "vi": "Mặt trời mọc lên từ từ trên ngôi làng yên tĩnh.",
+                    "en_best": "The sun rose slowly over the quiet village.",
+                    "phrase_breakdown": [
+                      {"phrase": "The sun", "meaning": "mặt trời"},
+                      {"phrase": "rose slowly", "meaning": "mọc lên từ từ"},
+                      {"phrase": "over the quiet village", "meaning": "trên ngôi làng yên tĩnh"}
+                    ],
+                    "style_analysis": {
+                      "classification": "written - literary",
+                      "naturalness_score": 9,
+                      "robotic_notes": "Very natural, no robotic phrasing detected",
+                      "context_fit": "Perfect for descriptive storytelling or narrative prose",
+                      "native_version": "The sun came up slowly over the quiet little village.",
+                      "professional_version": "The sun ascended gradually above the tranquil hamlet.",
+                      "difference_explanation": "Phiên bản người bản xứ dùng 'came up' thay vì 'rose' và thêm 'little' để tạo cảm giác gần gũi hơn. Phiên bản chuyên nghiệp dùng 'ascended' và 'hamlet' để tạo văn phong trang trọng, mang tính văn học cao hơn."
+                    }
+                  }]
+                }
+                
+                Input: "${pastedText}"
+            `;
+
+            try {
+                const response = await callAIWithRotation(prompt);
+                const jsonText = response.text.replace(/```json|```/g, '').trim();
+                const data = JSON.parse(jsonText);
+                storyData = data.sentences;
+                currentIndex = 0;
+
+                if (currentUser) {
+                    const { data: lesson } = await supabase
+                        .from('lessons')
+                        .insert({
+                            user_id: currentUser.id,
+                            vietnamese_text: pastedText,
+                            total_sentences: storyData.length,
+                            completed_sentences: 0,
+                            score: 0,
+                            status: 'in_progress'
+                        })
+                        .select()
+                        .single();
+
+                    if (lesson) currentLessonId = lesson.id;
+                }
+
+                renderStoryUI();
+                
+                // Hide paste area and show New button after successful generation
+                document.getElementById('pasteAreaContainer').style.display = 'none';
+                document.getElementById('btnNew').style.cssText = 'display: inline-flex !important;';
+            } catch (e) {
+                alert("ERROR: " + e.message);
+                document.getElementById('storyContainer').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Generation Failed</h3>
+                        <p>${e.message}</p>
+                    </div>
+                `;
+            }
+        };
+
+        // Show paste area function
+        window.showPasteArea = () => {
+            document.getElementById('pasteAreaContainer').style.display = 'block';
+            document.getElementById('btnNew').style.cssText = 'display: none !important;';
+            document.getElementById('pasteArea').value = '';
+            document.getElementById('pasteArea').focus();
+        };
+
+        function renderStoryUI() {
+            const container = document.getElementById('storyContainer');
+            container.innerHTML = '';
+
+            storyData.forEach((item, index) => {
+                const span = document.createElement('span');
+                // Hiển thị tiếng Anh cho câu đã làm, tiếng Việt cho câu chưa làm
+                if (index < currentIndex) {
+                    span.innerText = item.en_best + " ";
+                } else {
+                    span.innerText = item.vi + " ";
+                }
+                span.classList.add('sentence');
+
+                if (index < currentIndex) span.classList.add('done');
+                else if (index === currentIndex) span.classList.add('active');
+                else span.classList.add('pending');
+
+                container.appendChild(span);
+            });
+
+            document.getElementById('userInput').value = '';
+            document.getElementById('userInput').disabled = false;
+            document.getElementById('userInput').focus();
+            document.getElementById('btnCheck').style.display = 'flex';
+            document.getElementById('btnBack').style.display = 'none';
+            document.getElementById('btnStartOver').style.display = 'none';
+            document.getElementById('btnRetry').style.display = 'none';
+            document.getElementById('btnNext').style.display = 'none';
+            
+            // Show/hide Previous button based on current index
+            if (currentIndex > 0) {
+                document.getElementById('btnPrevious').style.display = 'flex';
+            } else {
+                document.getElementById('btnPrevious').style.display = 'none';
+            }
+            
+            // Hide feedback when moving to new sentence
+            document.getElementById('feedbackBox').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>Check your answer</h3>
+                    <p>Submit your translation to see feedback</p>
+                </div>
+            `;
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('currentStep').innerText = currentIndex + 1;
+            document.getElementById('totalSteps').innerText = storyData.length;
+            document.getElementById('progressFill').style.width =
+                `${(currentIndex / storyData.length) * 100}%`;
+        }
+
+        window.checkCurrentSentence = async () => {
+            const currentData = storyData[currentIndex];
+            const userAnswer = document.getElementById('userInput').value.trim();
+
+            if (currentUser && currentLessonId) {
+                await supabase.from('lesson_attempts').insert({
+                    lesson_id: currentLessonId,
+                    user_id: currentUser.id,
+                    sentence_index: currentIndex,
+                    vietnamese_sentence: currentData.vi,
+                    correct_answer: currentData.en_best,
+                    user_answer: userAnswer,
+                    is_correct: false,
+                    attempts: 1
+                });
+            }
+
+            // Use phrase_breakdown from AI response
+            const phraseBreakdowns = currentData.phrase_breakdown || [];
+            
+            const phrasesHTML = phraseBreakdowns.map(item => {
+                return `
+                    <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                        <button onclick="speakPhrase('${item.phrase.replace(/'/g, "\\'")}')" style="background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-secondary); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; flex-shrink: 0; margin-top: 2px;">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 500; font-size: 1rem; margin-bottom: 4px;">
+                                <span style="color: #34d399; font-weight: 600;">${item.phrase}</span><span style="color: var(--text-secondary);">:</span> <span style="color: #c4b5fd;">${item.meaning}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            let feedbackHTML = `
+                <div>
+                    <div style="color: var(--text-highlight); font-weight: bold; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-check-circle"></i> Answer:
+                    </div>
+                    <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--border-color);">
+                            <button onclick="speakPhrase('${currentData.en_best.replace(/'/g, "\\'")}')" style="background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-secondary); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; flex-shrink: 0;">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                            <div style="color: #34d399; font-size: 1.2rem; font-weight: 600; flex: 1;">
+                                ${currentData.en_best}
+                            </div>
+                        </div>
+                        ${phrasesHTML}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('feedbackBox').innerHTML = feedbackHTML;
+            document.getElementById('btnCheck').style.display = 'none';
+            document.getElementById('btnPrevious').style.display = 'none';
+            document.getElementById('btnBack').style.display = 'flex';
+            document.getElementById('btnStartOver').style.display = 'flex';
+            document.getElementById('btnRetry').style.display = 'flex';
+            document.getElementById('btnNext').style.display = 'flex';
+            document.getElementById('userInput').disabled = true;
+        };
+
+        // Text-to-Speech function for phrases
+        window.speakPhrase = (phrase) => {
+            const cleanPhrase = phrase.trim();
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanPhrase)}&tl=en&client=tw-ob`;
+            
+            // Tạo audio element mới
+            const audio = document.createElement('audio');
+            audio.src = url;
+            audio.setAttribute('preload', 'auto');
+            
+            // Play ngay khi có thể
+            audio.addEventListener('canplaythrough', () => {
+                audio.play().catch(e => console.error("Lỗi phát:", e));
+            }, { once: true });
+            
+            // Load audio
+            audio.load();
+        };
+
+        window.retrySentence = () => {
+            document.getElementById('userInput').value = '';
+            document.getElementById('userInput').disabled = false;
+            document.getElementById('userInput').focus();
+            document.getElementById('btnCheck').style.display = 'flex';
+            document.getElementById('btnBack').style.display = 'none';
+            document.getElementById('btnStartOver').style.display = 'none';
+            document.getElementById('btnRetry').style.display = 'none';
+            document.getElementById('btnNext').style.display = 'none';
+            
+            // Reset feedback to empty state
+            document.getElementById('feedbackBox').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>Check your answer</h3>
+                    <p>Submit your translation to see feedback</p>
+                </div>
+            `;
+        };
+
+        window.startOver = () => {
+            currentIndex = 0;
+            renderStoryUI();
+        };
+
+        window.previousSentence = () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderStoryUI();
+            }
+        };
+
+        window.nextSentence = async () => {
+            if (currentIndex < storyData.length - 1) {
+                currentIndex++;
+                renderStoryUI();
+            } else {
+                if (currentUser && currentLessonId) {
+                    const score = storyData.length * 10;
+
+                    await supabase
+                        .from('lessons')
+                        .update({
+                            completed_sentences: storyData.length,
+                            score: score,
+                            status: 'completed',
+                            completed_at: new Date().toISOString()
+                        })
+                        .eq('id', currentLessonId);
+
+                    alert("🎉 CONGRATULATIONS! You earned " + score + " points!");
+                    await loadUserStats();
+                } else {
+                    alert("🎉 CONGRATULATIONS! Sign in to save your progress!");
+                }
+
+                document.getElementById('progressFill').style.width = '100%';
+            }
+        };
+
+        window.onload = () => {
+            // Migrate old single key to new multi-key format
+            const oldKey = localStorage.getItem('gemini_api_key');
+            const savedKeys = localStorage.getItem('gemini_api_keys');
+            
+            if (!savedKeys && oldKey) {
+                // Migrate old format to new
+                localStorage.setItem('gemini_api_keys', JSON.stringify([oldKey]));
+                localStorage.removeItem('gemini_api_key');
+            }
+            
+            const keys = JSON.parse(localStorage.getItem('gemini_api_keys') || '[]');
+            if (keys.length > 0) {
+                apiKeys = keys;
+                initAI(keys[0]);
+            }
+            
+            checkAuth();
+        };
+    </script>
+</body>
+
+</html>
